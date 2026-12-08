@@ -1,4 +1,6 @@
-/* V1.43: Normalize LVL grades such as Spruce `MICROLLAM LVL 2` to Javelin 2.0E;
+/* V1.44: Preserve qualified rim/blocking headings (1st / 2nd half) and
+ * multiline Spruce COMMENT continuations; keep numbered stair groups distinct.
+ * V1.43: Normalize LVL grades such as Spruce `MICROLLAM LVL 2` to Javelin 2.0E;
  * preserve grade distinctions and fractional / decimal dimensions.
  * V1.42: Match Spruce items spanning PDF page breaks without splitting or double counting;
  * retain whole-floor Javelin/Spruce reports without unit headings;
@@ -114,6 +116,29 @@ function floorSection(text){
  if(short)return `Level ${Number(short[1])}`;
  return null;
 }
+// Javelin and Spruce use different spellings, wrappers and line breaks for
+// rim/blocking headings. Keep a half qualifier in the GROUP KEY so that 1st
+// half, 2nd half and unsuffixed rim materials are never merged.
+function rimBlockSection(text){
+ const t=clean(text).toUpperCase().replace(/[–—]/g,'-');
+ if(!/\bRIM\s*(?:AND|&)\s*BLOCKINGS?\b/.test(t))return null;
+ const half=t.match(/\b(1ST|FIRST|2ND|SECOND)\s+HALF\b/);
+ const prefix=half?(/^(?:1ST|FIRST)$/.test(half[1])?'1st half - ':'2nd half - '):'';
+ return `${prefix}Rim and blockings`;
+}
+function stairOnlySection(text){
+ const m=clean(text).match(/^STAIRS?\s*#?\s*(\d{1,2})$/i);
+ return m?`Stair #${Number(m[1])}`:null;
+}
+function javelinHeading(text){
+ const t=clean(text);
+ const framing=t.match(/^FRAMING\s+(\d{3})(?:\s*\(\s*(?:UNIT\s+)?\d{3}(?:\s*[-–]\s*\d{3})?\s*\))?$/i);
+ if(framing)return framing[1];
+ const rim=rimBlockSection(t);if(rim)return rim;
+ const stair=stairOnlySection(t);if(stair)return stair;
+ if(/^\d{3}(?:\s*\+\s*STAIRS?)?$/i.test(t))return t.replace(/\s+/g,' ').replace(/stair$/i,'stairs');
+ return null;
+}
 export function parseJavelin(pages){
  const records=[],annotations=[],warnings=[],pageLevels=new Map(),ambiguousLevelPages=new Set();
  let currentLevel='Unspecified level',unit='Unspecified section';
@@ -130,12 +155,11 @@ export function parseJavelin(pages){
     if(pageLevels.has(pageNo)&&pageLevels.get(pageNo)!==currentLevel)ambiguousLevelPages.add(pageNo);
     pageLevels.set(pageNo,currentLevel);unit=floorSection(currentLevel)||'Unspecified section';continue;
    }
-   // Javelin headers for a group of units can be 'framing 209 (110-114)'.
-   // Recognize that group as 209, rather than carrying forward the preceding 109.
-   const framing=t.match(/^FRAMING\s+(\d{3})(?:\s*\(\s*(?:UNIT\s+)?\d{3}(?:\s*[-–]\s*\d{3})?\s*\))?$/i);
-   if(line.tokens.some(x=>x.x>230&&x.x<400)&&
-      (framing||/^(?:(?:\d+(?:st|nd|rd|th)\s+)?rim and blockings|\d{3}(?:\s*\+\s*stair(?:s)?)?)$/i.test(t))){
-    unit=framing?framing[1]:/rim and blockings/i.test(t)?'Rim and blockings':t.replace(/\s+/g,' ').replace(/stair$/i,'stairs').trim();continue;
+   // Section titles in Javelin are centered above their material table.
+   // Preserve qualified rim/blocking and standalone numbered stair sections.
+   const heading=javelinHeading(t);
+   if(heading&&line.tokens.some(x=>x.x>230&&x.x<400)){
+    unit=heading;continue;
    }
    if(!line.tokens.some(x=>x.x>=535)||y<60||y>745)continue;
    const [plot,length,description,pliesText,qtyText]=cols(line,[[32,95],[95,153],[153,500],[500,532],[532,568]]);
@@ -178,16 +202,17 @@ export function parseJavelin(pages){
  return {records,excluded:[],annotations,warnings,gradeOverride:singleGrade,stats:{pages:pages.length,rows:records.length,excluded:0}};
 }
 function sectionName(text){
- let t=clean(text).replace(/^COMMENT\s*/i,'').replace(/^L\d+(?:D\d+)?\s*(?:EAST|WEST)?\s*[-–]?\s*/i,'');
- if(/RIM\s+AND\s+BLOCKING/i.test(t)||/BLOCKING/i.test(t)&&!/UNIT/i.test(t))return 'Rim and blockings';
+ const original=clean(text).replace(/^COMMENT\s*/i,'');
+ const t=original.replace(/^L\d+(?:D\d+)?\s*(?:EAST|WEST)?\s*[-–]?\s*/i,'');
+ const rim=rimBlockSection(t);if(rim)return rim;
  // Main FRAMING number takes precedence over parenthetical UNIT range.
  // Example: FRAMING 209 (UNIT 110-114) is the 209 group, not Unit 110.
  const framing=t.match(/\bFRAMING\s+(\d{3})\b/i);if(framing)return framing[1];
  const m=t.match(/UNIT\s+(\d{3})(\s*\+\s*STAIRS?)?/i);if(m)return m[1]+(m[2]?' + stairs':'');
  const n=t.match(/\b(\d{3})\s*\+\s*STAIR/i);if(n)return n[1]+' + stairs';
- // A full-floor order may contain only "4626 SELKIRK ST - SECOND FLOOR",
- // with no UNIT comment. The address is incidental; use the floor as the section.
- return floorSection(clean(text).replace(/^COMMENT\s*/i,''));
+ const stair=stairOnlySection(t);if(stair)return stair;
+ // No unit comment: match the floor label, not an incidental street address.
+ return floorSection(original);
 }
 function descOf(line,maxX=322){return clean(line.tokens.filter(t=>t.x>=126&&t.x<maxX).map(t=>t.text).join(' '));}
 function orderedToken(line){
@@ -204,7 +229,7 @@ function orderedToken(line){
  return {x:parts[0].x,text:parts.map(t=>t.text).join('')};
 }
 export function parseSpruce(pages){
- const records=[],warnings=[];let section='Unspecified section',active=null,level='';
+ const records=[],warnings=[];let section='Unspecified section',active=null,level='',pendingRimComment=null;
  const isProductCode=c=>/^(?:TJI\d+|PSL\d+|LSL\w+|LVL\w+)$/i.test(c);
  const isGradeText=d=>/^(?:(?:LSL|LVL|PSL|TJI|RIM)\s+)?\d+(?:\.\d+)?\s*E$/i.test(d);
  const cutsLF=text=>cutsFromDescription(text).reduce((sum,c)=>sum+c.qty*c.length,0);
@@ -260,10 +285,33 @@ export function parseSpruce(pages){
    if(footer)continue;
    const c=clean(line.tokens.filter(t=>t.x>=18&&t.x<117).map(t=>t.text).join(' '));
    const d=descOf(line);
+   // Some Spruce comments wrap across two description lines, e.g.
+   // L4D2 - 2ND HALF OF RIM AND / BLOCKINGS. Reconstruct the heading before
+   // assigning a section; a free-standing BLOCKINGS continuation is not a
+   // new section. Never use a previous unit as the default for a partial rim.
+   if(pendingRimComment){
+    if(!c&&y>pendingRimComment.y&&y-pendingRimComment.y<=24&&/^BLOCKINGS?\b/i.test(d)){
+     const merged=rimBlockSection(pendingRimComment.text+' '+d);
+     if(merged)section=merged;
+     else warnings.push(`Spruce p.${page.page}: incomplete rim/blocking heading could not be reconstructed.`);
+     pendingRimComment=null;
+     continue;
+    }
+    warnings.push(`Spruce p.${pendingRimComment.page}: incomplete rim/blocking heading; kept separate for review.`);
+    section='Unspecified rim/blocking section';
+    pendingRimComment=null;
+   }
    if(/^COMMENT\b/i.test(c)){
-    flush();const n=sectionName(d);
-    if(n)section=n;
-    else if(/^L\d/i.test(d))level=d;
+    flush();
+    if(/\bRIM\s*(?:AND|&)\s*$/i.test(d)){
+     pendingRimComment={text:d,y,page:page.page};
+     // This is deliberately not an ordinary Level 4 or previous unit group.
+     section='Unspecified rim/blocking section';
+    }else{
+     const n=sectionName(d);
+     if(n)section=n;
+     else if(/^L\d/i.test(d))level=d;
+    }
     continue;
    }
    if(/^AB$/.test(c)||/^(?:ZONE|FUEL)/.test(c)){flush();continue;}
@@ -315,6 +363,10 @@ export function parseSpruce(pages){
     else if(!active&&firstMaterial&&(isGradeText(d)||cutsFromDescription(d).length))
      warnings.push(`Spruce p.${page.page}: continuation text could not be safely linked to a preceding material row.`);
    }
+  }
+  if(pendingRimComment){
+   warnings.push(`Spruce p.${pendingRimComment.page}: incomplete rim/blocking heading at page end.`);
+   pendingRimComment=null;
   }
   // Keep the last unfinished material open through the page boundary.
   // A later material heading will flush it after parsing its continuation.

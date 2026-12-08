@@ -1,0 +1,23 @@
+==== tests/v1_44_checker_rim_sections_regression.mjs ====
+PASS V1.44 rim/blocking and stair group regression: 24 assertions
+==== tests/v1_43_lvl_grade_regression.mjs ====
+PASS V1.43 LVL grade normalization: 26 assertions
+==== tests/v1_43_checker_pagebreak_regression.mjs ====
+PASS V1.43 Spruce cross-page continuity: 24 assertions
+==== tests/v1_40_checker_no_unit_regression.mjs ====
+PASS V1.40 unnumbered floor/large-order regression: 24 assertions
+==== tests/v1_40_checker_section_regression.mjs ====
+V1.40 retained section/LVL regression PASSED: 24 assertions; 109 and 209 are distinct, 209 LVL 212 LF matched.
+==== tests/v1_44_prior_checker_regression.mjs ====
+V1.35 PDF Checker tests PASSED: 54 assertions. L3: { match: 27, mismatch: 7, review: 1 } L4: { match: 21, mismatch: 6, review: 1 }
+==== tests/v1_44_beam_regression.mjs ====
+V1.28 previous beam regression: 29 assertions passed
+==== tests/v1_44_snow_regression.mjs ====
+V1.28 smoke: 40 assertions passed
+==== tests/v1_41_mfa_client_regression.mjs ====
+PASS V1.41 MFA client regression (23 assertions), correct Auth /user GET and enrollment POST/challenge/verify chain.
+==== tests/v1_29_smoke.mjs ====
+V1.29 smoke: 32 assertions passed
+==== source preflight ====
+PASS V1.44 source preflight: 305 files, 103 JavaScript syntax, 11 HTML credits, 199 local refs, 143 JS imports, 16 modified baseline files; 16 SQL and protected backend unchanged.
+Baseline changes: PORTAL_HANDOFF.md, README.md, ewp-tools/consolidate-material-list/index.html, ewp-tools/index.html, ewp-tools/javelin-spruce-checker/README.md, ewp-tools/javelin-spruce-checker/app.mjs, ewp-tools/javelin-spruce-checker/index.html, ewp-tools/javelin-spruce-checker/logic.mjs, ewp-tools/snow-load/index.html, ewp-tools/steel-beam-width/index.html, forecast/index.html, index.html, orders/index.html, sales/index.html, sales-tracking/index.html, tracker/index.html

@@ -1,3 +1,27 @@
+# V1.44 WEB — Rim & Blocking Section Grouping and Stair #3 (November 19, 2026)
+
+**Canonical source:** `EWP_Management_Portal_V1_44_WEB_FULL.zip`, built from the exact V1.43 WEB complete ZIP. **Next:** V1.45 WEB. Developed by Samuel Chung.
+
+**User-reported defect:** Javelin L4 Framing labels a section `2nd half - rim and blockings`, while the corresponding Spruce Order 2611-C13192 labels it `L4D2 - 2ND HALF OF RIM AND` followed by `BLOCKINGS` on the next line. The V1.43 Javelin parser failed to recognize the qualified rim heading and assigned those 10 source lines to `Unspecified section`. Spruce kept its first five order materials in `Level 4` rather than joining the two-line comment. The same version also carried `stair #3` materials into Unit 304. Six apparent rim discrepancies were parser-generated false mismatches.
+
+**Correction limited to the PDF Checker parser:**
+- Recognize and match `Rim and blockings`, `1st half - rim and blockings`, and `2nd half - rim and blockings` across Javelin and Spruce. A half qualifier is retained in the comparison group; first/second/unspecified halves must never silently combine.
+- Join the multiline Spruce `COMMENT` when a rim/blocking phrase ends in `RIM AND` and an immediately adjacent description-only line contains `BLOCKINGS`. Do not treat that continuation as a new material or section, and do not inherit a previous numbered unit if the heading is unresolved.
+- Normalize standalone `stair #3` and `L4D2 - STAIR #3` to `Stair #3`, distinct from Unit 304. Retain legacy `303 + stairs` combined-group behavior, numbered units, Framing 209, floor-wide sections, and earlier page-break fixes.
+- Preserve original stock accounting, Net Qty, exact cuts, 2FA, Resend, all existing workspaces and themes. No new database or SQL requirement.
+
+**Original uploaded L4D2 reference pair (read-only local verification):** Javelin `TC25280 - 3780 W 4 - L4D2.pdf` (2 pages) vs Spruce `2611-C13192.pdf` (4 pages). Rim 1¼ × 11⅞ LSL 1.3E: 411 LF in Javelin vs 26 × 16′ = 416 LF Spruce stock, **MANUAL REVIEW** for cutting feasibility. Rim 1¾ × 11⅞ LSL 1.55E: 310 LF on both, **MATCH**. Rim 3½ × 11⅞ LSL 1.55E: 180 LF on both, **MATCH**. Other matched sections: 303, 304, 309, 310, 311 and Stair #3. The actual PDF geometry replay yielded **21 MATCH, 0 MISMATCH, 1 MANUAL REVIEW**, replacing the erroneous V1.43 18 MATCH / 6 MISMATCH results. The additional matching group beyond the earlier estimate is due to separating Stair #3 from Unit 304.
+
+**Tests:** New synthetic section regression 24 assertions; carried-forward LVL 26, page-break 24, no-unit 24, Framing 209 24, earlier checker 54, Steel Beam 29, Snow 40, MFA client 23, Material Consolidator 32 = **300 Node assertions**. Four synthetic Chromium viewports and four private original-PDF positional-replay viewports = **8 offline browser scenarios**. Automated source preflight checks all 11 HTML version/developer credits, JavaScript syntax, local references/imports, 16 unchanged SQL files and backend/Auth/RLS/Edge/Resend source integrity.
+
+**Verification limitation:** Real PDFs were inspected via selectable text and PyMuPDF word geometry and replayed through the unmodified browser app's parser with a simulated PDF.js text API. **The actual hosted PDF.js CDN + original customer PDFs have not been verified.** Run a real browser acceptance check after deployment before relying on material orders. No source customer PDF, private text-position fixture or login secret is included in the ZIP.
+
+**Deployment:** Replace the complete existing GitHub Pages source with V1.44 including `.nojekyll`; commit/push; hard-refresh; confirm V1.44 credits; upload the exact L4D2 PDFs and verify the two rim MATCH groups, one stock REVIEW, and the distinct Stair #3 group. Run previous Unit 201, Framing 209, whole-floor, grade and page-break checks. No SQL, Edge Function, Resend, MFA or EWP Connect iOS deployment change required.
+
+**Do not recode again until explicitly requested.**
+
+---
+
 # V1.43 WEB — Microllam LVL grade abbreviation (November 17, 2026)
 
 **Canonical complete source:** `EWP_Management_Portal_V1_43_WEB_FULL.zip` (built from the complete V1.42 ZIP). **Next:** V1.44 WEB. Developed by Samuel Chung.

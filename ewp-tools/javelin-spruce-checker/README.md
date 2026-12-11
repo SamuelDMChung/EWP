@@ -1,3 +1,7 @@
+## V1.46 WEB — One-, two-, and three-digit Javelin/Spruce units
+
+Recognizes centered Javelin `unit 1` / bare `1` headings, Spruce `2ND FLOOR - UNIT 1`, keeps project-range labels `UNIT 1-4` from becoming individual units, and still supports reports with no unit headings (compare by floor), Framing 209, rim and blockings, stair sections and page-break continuations. Original Burke Street files were replayed with local positional text, resulting in 18 matches, 0 mismatches, 1 rim-stock review; **real PDF.js is still unverified**.
+
 # V1.44 WEB — Rim & Blocking Section Grouping and Stair #3 (November 19, 2026)
 
 **Canonical source:** `EWP_Management_Portal_V1_44_WEB_FULL.zip`, built from the exact V1.43 WEB complete ZIP. **Next:** V1.45 WEB. Developed by Samuel Chung.

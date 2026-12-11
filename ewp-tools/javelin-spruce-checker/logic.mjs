@@ -107,7 +107,7 @@ function floorSection(text){
  const words=['FIRST','SECOND','THIRD','FOURTH','FIFTH','SIXTH','SEVENTH','EIGHTH','NINTH','TENTH'];
  const floor=src.match(/\b(FIRST|SECOND|THIRD|FOURTH|FIFTH|SIXTH|SEVENTH|EIGHTH|NINTH|TENTH|\d{1,2}(?:ST|ND|RD|TH))\s+FLOOR\b/);
  if(floor){let n=words.indexOf(floor[1]);if(n<0)n=Number.parseInt(floor[1],10)-1;const name=words[n]||floor[1];return `${name.slice(0,1)}${name.slice(1).toLowerCase()} Floor`;}
- const namedFloor=src.match(/\b(MAIN|GROUND|BASEMENT)\s+FLOOR\b/);
+ const namedFloor=src.match(/\b(MAIN|GROUND|BASEMENT|UPPER|LOWER)\s+FLOOR\b/);
  if(namedFloor)return `${namedFloor[1][0]}${namedFloor[1].slice(1).toLowerCase()} Floor`;
  const level=src.match(/\bLEVEL\s*(\d{1,2})\b/);
  if(level)return `Level ${Number(level[1])}`;
@@ -132,11 +132,15 @@ function stairOnlySection(text){
 }
 function javelinHeading(text){
  const t=clean(text);
- const framing=t.match(/^FRAMING\s+(\d{3})(?:\s*\(\s*(?:UNIT\s+)?\d{3}(?:\s*[-–]\s*\d{3})?\s*\))?$/i);
+ const framing=t.match(/^FRAMING\s+(\d{1,3})(?:\s*\(\s*(?:UNIT\s+)?\d{1,3}(?:\s*[-–]\s*\d{1,3})?\s*\))?$/i);
  if(framing)return framing[1];
  const rim=rimBlockSection(t);if(rim)return rim;
  const stair=stairOnlySection(t);if(stair)return stair;
- if(/^\d{3}(?:\s*\+\s*STAIRS?)?$/i.test(t))return t.replace(/\s+/g,' ').replace(/stair$/i,'stairs');
+ // Material-table unit headings may be 1, 2, 3, 4, 101, or 303. Only
+ // accept standalone, centered headings: project titles such as UNIT 1-4
+ // must never become an individual unit.
+ const unit=t.match(/^(?:UNIT\s+)?(\d{1,3})(\s*\+\s*STAIRS?)?$/i);
+ if(unit)return String(Number(unit[1]))+(unit[2]?' + stairs':'');
  return null;
 }
 export function parseJavelin(pages){
@@ -207,8 +211,11 @@ function sectionName(text){
  const rim=rimBlockSection(t);if(rim)return rim;
  // Main FRAMING number takes precedence over parenthetical UNIT range.
  // Example: FRAMING 209 (UNIT 110-114) is the 209 group, not Unit 110.
- const framing=t.match(/\bFRAMING\s+(\d{3})\b/i);if(framing)return framing[1];
- const m=t.match(/UNIT\s+(\d{3})(\s*\+\s*STAIRS?)?/i);if(m)return m[1]+(m[2]?' + stairs':'');
+ const framing=t.match(/\bFRAMING\s+(\d{1,3})\b/i);if(framing)return String(Number(framing[1]));
+ // A range (UNIT 1-4 / UNIT 110-114) identifies the whole project, not
+ // an individual unit. Preserve the preceding floor-level comment instead.
+ const m=t.match(/\bUNIT\s+(\d{1,3})\b(?!\s*[-–]\s*\d{1,3}\b)(\s*\+\s*STAIRS?)?/i);
+ if(m)return String(Number(m[1]))+(m[2]?' + stairs':'');
  const n=t.match(/\b(\d{3})\s*\+\s*STAIR/i);if(n)return n[1]+' + stairs';
  const stair=stairOnlySection(t);if(stair)return stair;
  // No unit comment: match the floor label, not an incidental street address.

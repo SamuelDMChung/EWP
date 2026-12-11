@@ -1,3 +1,33 @@
+# V1.46 WEB — One-digit unit headings without changing floor-wide matching (December 9, 2026)
+
+**Canonical source:** user-supplied complete V1.45 ZIP. **Developer:** Samuel Chung. **Next:** V1.47 WEB.
+
+Javelin centered `unit 1`, `unit 2`, `unit 3`, `unit 4` and Spruce `2ND FLOOR - UNIT 1` etc. were not recognized by the earlier three-digit-only section parser. Unit materials wrongly remained under `Rim and blockings` (Javelin) or `Second Floor` (Spruce), causing many false mismatches. V1.46 recognizes standalone 1–3 digit unit sections, keeps title ranges `UNIT 1-4` distinct from a unit, retains 3-digit units, `FRAMING 209 (UNIT 110-114)` precedence, stair/rim headings, and whole-floor no-unit reports; recognizes Upper/Lower Floor labels. Exact cut, product, stock and TJI grade logic unchanged.
+
+Original uploaded Burke Street PDFs: 33 Javelin material lines, 20 Spruce order material lines; local PyMuPDF positional-text replay gives **18 MATCH / 0 MISMATCH / 1 MANUAL REVIEW**, under `Rim and blockings` and Units 1–4. Rim 1¼×11⅞ LSL: 480 LF Javelin finished cuts vs 30×16′ = 480 LF Spruce stock; kerf/cutting-feasibility review remains. This replay did NOT use real browser PDF.js; hosted acceptance test still required. Reference customer PDFs not included in the ZIP.
+
+Scope: only checker section parser, V1.46 cache/version credits on 11 HTML pages, tests and handoffs. **No Supabase/auth/SQL/RLS/Edge/Resend changes; 16 historical SQL files unchanged.** V1.45's no-2FA frontend retained, as are all workspaces and EWP Connect iOS separation. No production data changed.
+
+Read `EWP_MANAGEMENT_PORTAL_V1_46_NEW_CHAT_HANDOFF.md`, `tests/V1_46_TEST_RESULTS.md`, `docs/V1_46_DEPLOYMENT.md` then historical V1.45 handoff. Do not recode until requested.
+
+---
+
+# V1.45 WEB — Demo release: Remove interactive 2FA (December 9, 2026)
+
+**Canonical source:** complete V1.44 WEB ZIP supplied by the user. **Next version:** V1.46 WEB. **Developer:** Samuel Chung.
+
+The interactive staged MFA feature is **removed from the website**. The Portal no longer requests MFA status, uses the TOTP client, displays QR/verification or approval gates, or exposes the Settings administrator 2FA interface. The standard Supabase email/password login, session persistence, shared settings, workspaces, and account sign-out remain. The unused MFA client and historical MFA browser tests are excluded; pre-existing MFA SQL migration files are preserved unchanged for audit/history and are NOT executed by this release. A dormant database-side MFA schema is distinct from active enforcement.
+
+**Important:** Before deploying, confirm the database setting `ewp_private.mfa_control.enforcement_enabled` is `false`; the previous release left it false but the connected Supabase account is not currently accessible from this chat, so production state could NOT be rechecked. Removing the frontend MFA does not override database authorization. Do not enable MFA enforcement for this demo. No production SQL, user Auth factors, or RLS changes were attempted.
+
+**Scope:** Only Portal `index.html` login UX / `portal-auth.mjs`, shared Settings UI, unused `forecast/auth.mjs` MFA helper, MFA CSS, 11 HTML version/developer credits, release documents/tests. All existing 16 SQL files, backend, Edge Functions, Resend integration, PDF Checker (including rim/blocking and page-break fixes), EWP Connect iOS, workspace modules and navigation are preserved unchanged.
+
+**Limit:** The previous `Failed to fetch` browser login error relates to network access to Supabase Auth, not to MFA. This release removes 2FA prompts but cannot by itself repair a DNS/proxy/CORS/network failure. Verify the hosted login before the demo.
+
+**Deployment:** Back up current Pages contents. Upload entire V1.45 ZIP source to GitHub Pages, retaining `.nojekyll`. Commit/push and verify deployment, hard-refresh or incognito, confirm V1.45 on all 11 pages, test correct/incorrect email-password credentials, session restoration, logout and all workspaces. Ensure only publishable Supabase key is present in public assets; never deploy service-role secrets. See `docs/V1_45_DEPLOYMENT.md` and `tests/V1_45_TEST_RESULTS.md`.
+
+---
+
 # V1.44 WEB — Rim & Blocking Section Grouping and Stair #3 (November 19, 2026)
 
 **Canonical source:** `EWP_Management_Portal_V1_44_WEB_FULL.zip`, built from the exact V1.43 WEB complete ZIP. **Next:** V1.45 WEB. Developed by Samuel Chung.

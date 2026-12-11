@@ -1,3 +1,13 @@
+# EWP Management Portal — V1.46 WEB (Complete Source)
+
+Built from the complete V1.45 WEB ZIP; developed by Samuel Chung; next V1.47 WEB. Corrects single-digit Javelin/Spruce unit headings (Units 1–4), retains numbered/framing units and no-unit floor-wide comparisons. All previous workspaces and backend source preserved. No SQL migration. Deploy whole ZIP to GitHub Pages and smoke-test the two Burke Street PDFs. The offline original-PDF replay produced 18 matches / 0 mismatches / 1 rim-stock review, but did not use live hosted PDF.js. See `PORTAL_HANDOFF.md`, `EWP_MANAGEMENT_PORTAL_V1_46_NEW_CHAT_HANDOFF.md`, `tests/V1_46_TEST_RESULTS.md` and `docs/V1_46_DEPLOYMENT.md`.
+
+# EWP Management Portal V1.45 WEB
+
+Complete WEB release developed by Samuel Chung; source based strictly on V1.44 WEB. **2FA screens and flows are removed for a demo**; email/password login remains. No SQL migration required, and no production database/auth records were changed. See `PORTAL_HANDOFF.md`, `docs/V1_45_DEPLOYMENT.md` and `tests/V1_45_TEST_RESULTS.md`.
+
+---
+
 # V1.44 WEB — Rim & Blocking Section Grouping and Stair #3 (November 19, 2026)
 
 **Canonical source:** `EWP_Management_Portal_V1_44_WEB_FULL.zip`, built from the exact V1.43 WEB complete ZIP. **Next:** V1.45 WEB. Developed by Samuel Chung.
